@@ -61,6 +61,9 @@
 
 #define BOARD_OVERLOAD_LED     LED_BLUE
 
+#define GPIO_TONE_ALARM_IDLE    /* PA8 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTA|GPIO_PIN8)
+#define GPIO_TONE_ALARM_GPIO    /* PA8 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_SET|GPIO_PORTA|GPIO_PIN8)
+
 #define  FLASH_BASED_PARAMS
 
 /*
@@ -68,7 +71,7 @@
  *
  * These are the channel numbers of the ADCs of the microcontroller that can be used by the Px4 Firmware in the adc driver
  */
-#define ADC_CHANNELS (1 << 0) | (1 << 11) | (1 << 12)
+#define ADC_CHANNELS (1 << 0) | (1 << 11) | (1 << 12) | (1 << 13)
 
 #define ADC_BATTERY_VOLTAGE_CHANNEL  11
 #define ADC_BATTERY_CURRENT_CHANNEL  13

@@ -5,23 +5,19 @@
 
 board_adc start
 
-if ! mpu6000 -R 6 -s start; then
-	# some boards such as the Hobbywing XRotor F4 G2 use the ICM-20602
-	if ! icm20602 -s -R 6 start; then
-		# The ICM-42688-P is used on the Diatone Mamba F405 MK2 v2
-		icm42688p -s -R 4 start
-	fi
+# ICM-42688-P (Mamba F405 MK2 v2), else LSM6DSK320X (F405 V2 K320, rotation 4 measured 2026-12-17 on PX4 1.18)
+# BAT1_A_PER_V follows the paired ESC: DD24-B = Mamba + 60A ESC, DD24-C = K320 + 65A ESC
+if icm42688p -s -R 4 start; then
+	param set-default BAT1_A_PER_V 125.0
+	param set-default PWM_MAIN_FUNC1 101
+	param set-default PWM_MAIN_FUNC2 102
+	param set-default PWM_MAIN_FUNC3 103
+	param set-default PWM_MAIN_FUNC4 104
+else
+	lsm6dsv -s -R 4 start
+	param set-default BAT1_A_PER_V 55.56
+	param set-default PWM_MAIN_FUNC1 103
+	param set-default PWM_MAIN_FUNC2 104
+	param set-default PWM_MAIN_FUNC3 101
+	param set-default PWM_MAIN_FUNC4 102
 fi
-
-if ! hmc5883 -T -X start
-then
-	if mpu9250_i2c -X -b 2 -a 0x68 -R 28 start; then
-		sleep 1 # wait for mpu9250 to be configured with bypass enabled
-		ak8963 -X -b 2 -R 30 start # -R 34
-		sleep 1
-		mpu9250_i2c stop
-		ak8963 -X -b 2 -R 30 start # -R 34
-	fi
-fi
-
-bmp280 -X -b 2 start

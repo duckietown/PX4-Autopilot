@@ -231,7 +231,9 @@ stm32_boardinitialize(void)
  ****************************************************************************/
 
 static struct spi_dev_s *spi1;
+#ifdef CONFIG_MMCSD
 static struct spi_dev_s *spi2;
+#endif
 static struct spi_dev_s *spi3;
 
 __EXPORT int board_app_initialize(uintptr_t arg)
@@ -276,6 +278,9 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 	SPI_SETMODE(spi1, SPIDEV_MODE3);
 	up_udelay(20);
 
+	int result;
+
+#ifdef CONFIG_MMCSD
 	// SPI2: SDCard
 	/* Get the SPI port for the microSD slot */
 	spi2 = stm32_spibus_initialize(CONFIG_NSH_MMCSDSPIPORTNO);
@@ -287,13 +292,15 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 	}
 
 	/* Now bind the SPI interface to the MMCSD driver */
-	int result = mmcsd_spislotinitialize(CONFIG_NSH_MMCSDMINOR, CONFIG_NSH_MMCSDSLOTNO, spi2);
+	result = mmcsd_spislotinitialize(CONFIG_NSH_MMCSDMINOR, CONFIG_NSH_MMCSDSLOTNO, spi2);
 
 	if (result != OK) {
 		led_on(LED_BLUE);
 		syslog(LOG_ERR, "[boot] FAILED to bind SPI port 2 to the MMCSD driver\n");
 		return -ENODEV;
 	}
+
+#endif
 
 	up_udelay(20);
 

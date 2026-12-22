@@ -31,6 +31,7 @@
 #
 ############################################################################
 
+if(NOT ${PX4_BOARD_LABEL} STREQUAL "dd24")
 px4_add_romfs_files(
 	# [0-999] Reserved (historical)
 
@@ -39,6 +40,7 @@ px4_add_romfs_files(
 
 	# [22000, 22999] Reserve for custom models
 )
+endif()
 
 if(CONFIG_MODULES_SIMULATION_PWM_OUT_SIM)
 	px4_add_romfs_files(
@@ -59,6 +61,9 @@ if(CONFIG_MODULES_SIMULATION_PWM_OUT_SIM)
 endif()
 
 if(CONFIG_MODULES_MC_RATE_CONTROL)
+	if(${PX4_BOARD_LABEL} STREQUAL "dd24")
+		px4_add_romfs_files(4001_quad_x)
+	else()
 	px4_add_romfs_files(
 		# [4000, 4999] Quadrotor x
 		4001_quad_x
@@ -108,6 +113,7 @@ if(CONFIG_MODULES_MC_RATE_CONTROL)
 
 		24001_dodeca_cox
 	)
+	endif()
 endif()
 
 if(CONFIG_MODULES_FW_RATE_CONTROL)

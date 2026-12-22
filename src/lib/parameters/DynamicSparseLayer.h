@@ -117,22 +117,8 @@ public:
 		_slots.store(slots);
 	}
 
-	virtual ~DynamicSparseLayer()
-	{
-		// Take the lock so concurrent readers can't observe a half-freed
-		// state (relevant on POSIX, where DynamicSparseLayer instances are
-		// statics in parameters.cpp and other threads may still be calling
-		// get()/contains() while the process is running atexit handlers).
-		// Zero _next_slot and _slots so any reader that acquires the mutex
-		// after us short-circuits on the empty layer instead of dereferencing
-		// freed memory.
-		AtomicTransaction transaction;
-		Slot *slots = _slots.load();
-		_slots.store(nullptr);
-		_next_slot = 0;
-		_n_slots = 0;
-		free(slots);
-	}
+	// Never free: on NuttX the startup task's atexit runs this while the static layers are still in use (PX4 #24823)
+	virtual ~DynamicSparseLayer() = default;
 
 	bool store(param_t param, param_value_u value) override
 	{
