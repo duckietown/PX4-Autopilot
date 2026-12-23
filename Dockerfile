@@ -3,7 +3,9 @@ FROM px4io/px4-dev:v1.18.0 AS builder
 WORKDIR /workspaces/PX4-Autopilot
 COPY . .
 
+# PX4 reads its version from this tag, and the Duckietown repo does not have it
 RUN git config --global --add safe.directory '*' && \
+    git tag -f v1.18.0 && \
     git submodule update --init --recursive --depth 1 --jobs 8 && \
     make px4_sitl_default
 
@@ -22,7 +24,7 @@ ENV PX4_SIMULATOR=rotorpy \
 
 COPY --from=builder /workspaces/PX4-Autopilot/build/px4_sitl_default/bin ./build/px4_sitl_default/bin
 COPY --from=builder /workspaces/PX4-Autopilot/build/px4_sitl_default/etc ./build/px4_sitl_default/etc
-COPY --chmod=755 px4_entrypoint.sh px4_healthcheck.sh dt-px4-gate-entrypoint.sh dt-px4-gate-healthcheck.sh /usr/local/bin/
+COPY px4_entrypoint.sh px4_healthcheck.sh dt-px4-gate-entrypoint.sh dt-px4-gate-healthcheck.sh /usr/local/bin/
 
 # Fail the build if a shared library is missing
 RUN ! ldd ./build/px4_sitl_default/bin/px4 | grep "not found"
