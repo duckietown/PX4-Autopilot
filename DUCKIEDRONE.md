@@ -7,6 +7,8 @@ This branch is PX4 [`v1.18.0`](https://github.com/PX4/PX4-Autopilot/tree/v1.18.0
 | DD24-B | Mamba F405 MK2 V2 | ICM-42688-P | 60 A |
 | DD24-C | K320 F405 V2 | LSM6DSK320X | 65 A |
 
+The virtual Duckiedrone in the Duckiematrix runs the same PX4 version. It has no Flight Controller, so PX4 runs as a normal program in a Docker image instead of a firmware file.
+
 To install the firmware on a Duckiedrone, follow the [Duckiedrone operation manual](https://docs.duckietown.com/ente/opmanual-dd24/).
 
 ## Changed files
@@ -42,7 +44,19 @@ These files are also in `boards/diatone/mamba-f405-mk2/`.
 | `cmake/kconfig.cmake` | The `dd24` build stores the actuator and event descriptions on the board. | QGroundControl needs them to show the **Actuators** page and readable messages. Other builds are not affected. |
 | `src/lib/parameters/DynamicSparseLayer.h` | The destructor no longer frees the parameter memory. | Works around [PX4 issue #24823](https://github.com/PX4/PX4-Autopilot/issues/24823): default parameters set at startup can be lost. This is the only change to the PX4 core, and it applies to every build. |
 
-Only the `dd24` build is tested on this branch.
+### Virtual Duckiedrone
+
+These files are in the root folder. They are only used for the Docker image.
+
+| File | Change | Reason |
+|---|---|---|
+| `Dockerfile` (new) | Builds PX4 for a computer (`px4_sitl_default`). Selects the RotorPy simulator and the `10040` airframe, and sets `MPC_THR_CURVE` to 2. | RotorPy simulates the flight in the Duckiematrix. `MPC_THR_CURVE` has the same value as on the physical Duckiedrone. |
+| `px4_entrypoint.sh`, `px4_healthcheck.sh` (new) | Start PX4, stop it when the simulator disconnects, and check that it has started. | Docker can then restart PX4 by itself. |
+| `dt-px4-gate-entrypoint.sh`, `dt-px4-gate-healthcheck.sh` (new) | Start PX4 only on a virtual Duckiedrone. | The same image is also installed on physical Duckiedrones, where it has to do nothing. |
+
+The files in `boards/diatone/mamba-f405-mk2/` do not apply to the virtual Duckiedrone.
+
+Only the `dd24` build and the virtual Duckiedrone image are used on this branch.
 
 ## Versions
 
@@ -60,16 +74,16 @@ When the default parameters change, increase `PARAM_DEFAULTS_VER` in `init/rc.bo
 
 ## Build
 
-The build needs Docker.
+Both builds need Docker and the source code:
 
-1. Get the source code:
+```bash
+git clone --branch 1.18.0-duckiedrone --recursive https://github.com/duckietown/PX4-Autopilot.git
+cd PX4-Autopilot
+```
 
-   ```bash
-   git clone --branch 1.18.0-duckiedrone --recursive https://github.com/duckietown/PX4-Autopilot.git
-   cd PX4-Autopilot
-   ```
+### Firmware file for the physical Duckiedrone
 
-2. Set the version number with a local tag:
+1. Set the version number with a local tag:
 
    ```bash
    git tag v1.18.0-1.0.0
@@ -77,7 +91,7 @@ The build needs Docker.
 
    Do not push this tag. Tags that start with `v` start the PX4 release workflows.
 
-3. Build:
+2. Build:
 
    ```bash
    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:$PWD" -w "$PWD" \
@@ -85,3 +99,11 @@ The build needs Docker.
    ```
 
 The firmware file is `build/diatone_mamba-f405-mk2_dd24/diatone_mamba-f405-mk2_dd24.px4`.
+
+### Docker image for the virtual Duckiedrone
+
+```bash
+docker build -t duckietown/dt-px4:ente-amd64 .
+```
+
+`duckietown/dt-px4:ente-amd64` is the image name that the virtual Duckiedrone uses on a computer with an Intel or AMD processor.
