@@ -50,7 +50,7 @@ These files are in the root folder. They are only used for the Docker image.
 
 | File | Change | Reason |
 |---|---|---|
-| `Dockerfile` (new) | Builds PX4 for a computer (`px4_sitl_default`). Selects the RotorPy simulator and the `10040` airframe, copies `init/rc.board_defaults` into the image, and sets `MC_BAT_SCALE_EN` to 0. | RotorPy simulates the flight in the Duckiematrix. The simulated motors do not get weaker as the battery drains, so PX4 must not correct for it. |
+| `Dockerfile` (new) | Builds PX4 for a computer (`px4_sitl_default`). Selects the RotorPy simulator and the `10040` airframe, copies `init/rc.board_defaults` into the image, sets `MC_BAT_SCALE_EN` to 0, and turns off PX4's simulated GPS, compass and barometer. | RotorPy simulates the flight in the Duckiematrix. The simulated motors do not get weaker as the battery drains, so PX4 must not correct for it. The physical Duckiedrone has no GPS, compass or barometer. |
 | `px4_entrypoint.sh`, `px4_healthcheck.sh` (new) | Apply the parameters of `init/rc.board_defaults`, except the airframe and the hardware ones. Start PX4, stop it when the simulator disconnects, and check that it has started. | The virtual Duckiedrone flies with the same PX4 settings as the physical one. Docker can restart PX4 by itself. |
 | `dt-px4-gate-entrypoint.sh`, `dt-px4-gate-healthcheck.sh` (new) | Start PX4 only on a virtual Duckiedrone. | The same image is also installed on physical Duckiedrones, where it has to do nothing. |
 
