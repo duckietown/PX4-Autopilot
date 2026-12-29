@@ -9,6 +9,16 @@ mkdir -p "$(dirname "$LOG_FILE")"
 
 PX4_BIN=./build/px4_sitl_default/bin/px4
 
+# Use the default parameters of the physical Duckiedrone. PX4 applies PX4_PARAM_ variables at start.
+while read -r _ action name value _ || [ -n "$name" ]; do
+  [ "$action" = "set-default" ] || continue
+  case $name in
+    # Simulated airframe, motor outputs and battery voltage divider: different or missing in the simulator
+    SYS_AUTOSTART|PWM_MAIN_*|BAT1_V_DIV) continue ;;
+  esac
+  printenv "PX4_PARAM_$name" >/dev/null || export "PX4_PARAM_$name=$value"
+done < ./rc.board_defaults
+
 # Start PX4 in the background, mirror all output to the log
 "$PX4_BIN" "$@" 2>&1 | tee -a "$LOG_FILE" &
 PX4_PID=$!
